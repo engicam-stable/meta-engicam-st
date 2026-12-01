@@ -1,0 +1,27 @@
+Subject: [PATCH] src/sysdep.h: disable cfset{i,o}speed macros on glibc >= 2.42
+
+When minicom is compiled on such a system the baudrate setting is broken
+and the user experiences garbled UART output. Remove the macros for glibc,
+i.e. call cfset{i,o}speed() instead.
+
+Patch from the upstream merge request by Stefan Becker (NEWS change
+dropped).
+
+Bug: https://salsa.debian.org/minicom-team/minicom/-/issues/17
+Upstream-Status: Submitted [https://salsa.debian.org/minicom-team/minicom/-/merge_requests/26]
+---
+--- a/src/sysdep.h
++++ b/src/sysdep.h
+@@ -141,12 +141,3 @@
+ #  define cfsetospeed(tty, spd)
+ #endif
+ #endif
+-
+-/* Redefine cfset{i,o}speed for Linux > 1.1.68 && libc < 4.5.21 */
+-#if defined (__GLIBC__) && defined(CBAUDEX)
+-#  undef cfsetispeed
+-#  undef cfsetospeed
+-#  define cfsetispeed(xtty, xspd) \
+-		((xtty)->c_cflag = ((xtty)->c_cflag & ~CBAUD) | (xspd))
+-#  define cfsetospeed(tty, spd)
+-#endif

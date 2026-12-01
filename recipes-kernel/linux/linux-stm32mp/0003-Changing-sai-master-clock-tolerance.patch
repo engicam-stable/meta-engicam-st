@@ -1,0 +1,27 @@
+From fcb5c21544176aad9fc259555cfffdfabb464857 Mon Sep 17 00:00:00 2001
+From: FraUtel <francesco.utel@engicam.com>
+Date: Thu, 26 Nov 2026 12:51:25 +0100
+Subject: [PATCH 3/3] Changing sai master clock tolerance
+
+
+Upstream-Status: Inappropriate [board specific]
+---
+ sound/soc/stm/stm32_sai_sub.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/sound/soc/stm/stm32_sai_sub.c b/sound/soc/stm/stm32_sai_sub.c
+index 4c3d56e..4f34073 100644
+--- a/sound/soc/stm/stm32_sai_sub.c
++++ b/sound/soc/stm/stm32_sai_sub.c
+@@ -62,7 +62,7 @@
+ #define SAI_RATE_11K			11025
+ #define SAI_MAX_SAMPLE_RATE_8K		192000
+ #define SAI_MAX_SAMPLE_RATE_11K		176400
+-#define SAI_CK_RATE_TOLERANCE		1000 /* ppm */
++#define SAI_CK_RATE_TOLERANCE		1000000 /* ppm */
+ 
+ /**
+  * struct stm32_sai_sub_data - private data of SAI sub block (block A or B)
+-- 
+2.43.0
+

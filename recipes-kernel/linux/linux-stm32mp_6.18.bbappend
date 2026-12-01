@@ -1,0 +1,12 @@
+FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
+
+SRC_URI += " \
+    file://0001-arm64-dts-st-add-Engicam-i.Core-STM32MP257D-boards.patch \
+    file://0002-drivers-input-touchscreen-edt-ft5x26-add-support.patch \
+    file://0003-Changing-sai-master-clock-tolerance.patch \
+    file://0004-arm64-dts-st-stm32mp257d-icored-edimm2-mx-add-OV5640-CSI-camera.patch \
+    "
+
+KERNEL_CONFIG_FRAGMENTS:append:stm32mp2common = " ${UNPACKDIR}/fragments/${LINUX_VERSION}/fragment-05-engicam.config"
+SRC_URI += "file://${LINUX_VERSION}/fragment-05-engicam.config;subdir=fragments"
+SRC_URI:class-devupstream += "file://${LINUX_VERSION}/fragment-05-engicam.config;subdir=fragments"

@@ -1,0 +1,14 @@
+# Ethernet MAC internally connected to the TSN switch port 0 (xMII-COM conduit
+# used by edgx_pfm_lkm). It carries no IP configuration but must always be up,
+# otherwise every frame sent on sw0ep/sw0pX is dropped.
+[Match]
+Name=@REF_ETH_INTERFACE@
+
+[Link]
+ActivationPolicy=always-up
+RequiredForOnline=no
+
+[Network]
+LinkLocalAddressing=no
+IPv6AcceptRA=no
+ConfigureWithoutCarrier=yes

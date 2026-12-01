@@ -1,0 +1,41 @@
+Subject: [PATCH] serialtools: fix build with GCC 15 (C23)
+
+GCC 15 defaults to -std=gnu23, where implicit function declarations are
+errors and "()" in a prototype means "no arguments":
+- test_serial2.c: include <ctype.h> for isprint()
+- serial_lib: declare CloseAdrPort(void) and call it without argument
+
+Upstream-Status: Inappropriate [Engicam test tool, fixed in meta-engicam-st]
+---
+--- a/serial_lib.h
++++ b/serial_lib.h
+@@ -3,7 +3,7 @@
+ int OpenAdrPort (char* sPortNumber);
+ int WriteAdrPort(char* psOutput);
+ int ReadAdrPort(char* psResponse, int iMax);
+-void CloseAdrPort();
++void CloseAdrPort(void);
+ #endif    
+ 
+ 
+--- a/serial_lib.c
++++ b/serial_lib.c
+@@ -31,7 +31,7 @@
+     printf("Device name: %s\n", sPortName);
+ 
+     // make sure port is closed
+-    CloseAdrPort(fd);
++    CloseAdrPort();
+ 
+     fd = open(sPortName, O_RDWR | 
+ 			O_NOCTTY | /* tells UNIX that this program doesn't want to be the "controlling terminal" for that port*/
+--- a/test_serial2.c
++++ b/test_serial2.c
+@@ -12,6 +12,7 @@
+ #include <fcntl.h>
+ #include <sys/ioctl.h>
+ #include <stdlib.h>
++#include <ctype.h>
+ 
+ static speed_t baudrate;
+ static char *device;

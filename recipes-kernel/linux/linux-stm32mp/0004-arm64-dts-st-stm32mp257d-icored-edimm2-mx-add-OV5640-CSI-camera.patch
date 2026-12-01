@@ -1,0 +1,96 @@
+From 24686bc56615bd18496b66c465ad10c823a67767 Mon Sep 17 00:00:00 2001
+From: engicam <support@engicam.com>
+Date: Tue, 1 Dec 2026 11:12:55 +0100
+Subject: [PATCH] arm64: dts: st: stm32mp257d-icored-edimm2-mx: add OV5640 CSI
+ camera
+
+Enable CSI and DCMIPP and add the OV5640 MIPI CSI-2 camera (J18 connector)
+on i2c1, as done on stm32mp257f-ev1 for the IMX335.
+
+Upstream-Status: Inappropriate [board specific]
+---
+ .../dts/st/stm32mp257d-icored-edimm2-mx.dts   | 57 +++++++++++++++++++
+ 1 file changed, 57 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/st/stm32mp257d-icored-edimm2-mx.dts b/arch/arm64/boot/dts/st/stm32mp257d-icored-edimm2-mx.dts
+index 963c63c..30b5d07 100644
+--- a/arch/arm64/boot/dts/st/stm32mp257d-icored-edimm2-mx.dts
++++ b/arch/arm64/boot/dts/st/stm32mp257d-icored-edimm2-mx.dts
+@@ -19,6 +19,7 @@
+ #include <dt-bindings/gpio/gpio.h>
+ #include <dt-bindings/input/input.h>
+ #include <dt-bindings/leds/common.h>
++#include <dt-bindings/media/video-interfaces.h>
+ #include <dt-bindings/regulator/st,stm32mp25-regulator.h>
+ /* USER CODE END includes */
+ 
+@@ -744,6 +745,44 @@
+ 	/* USER CODE END combophy */
+ };
+ 
++&csi {
++	vdd-supply = <&scmi_vddcore>;
++	vdda18-supply = <&scmi_v1v8>;
++	status = "okay";
++
++	ports {
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		port@0 {
++			reg = <0>;
++			csi_sink: endpoint {
++				remote-endpoint = <&ov5640_ep>;
++				data-lanes = <1 2>;
++				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
++			};
++		};
++
++		port@1 {
++			reg = <1>;
++			csi_source: endpoint {
++				remote-endpoint = <&dcmipp_0>;
++			};
++		};
++	};
++};
++
++&dcmipp {
++	status = "okay";
++
++	port {
++		dcmipp_0: endpoint {
++			remote-endpoint = <&csi_source>;
++			bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
++		};
++	};
++};
++
+ &dts {
+ 	status = "okay";
+ 
+@@ -937,6 +976,24 @@
+ 			renesas,slew-rate = <3000000>;
+ 		};
+ 	};
++
++	/* MIPI CSI-2 camera on J18 (Arducam OV5640) */
++	ov5640: camera@3c {
++		compatible = "ovti,ov5640";
++		reg = <0x3c>;
++		clocks = <&clk_ext_camera>;
++		clock-names = "xclk";
++		powerdown-gpios = <&gpioh 11 GPIO_ACTIVE_HIGH>;
++		reset-gpios = <&gpioh 12 GPIO_ACTIVE_LOW>;
++
++		port {
++			ov5640_ep: endpoint {
++				remote-endpoint = <&csi_sink>;
++				clock-lanes = <0>;
++				data-lanes = <1 2>;
++			};
++		};
++	};
+ 	/* USER CODE END i2c1 */
+ };
+ 
