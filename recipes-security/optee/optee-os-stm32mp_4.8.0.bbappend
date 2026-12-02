@@ -3,6 +3,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 SRC_URI += " \
     file://0001-plat-stm32mp2-add-Engicam-i.Core-STM32MP257D-boards.patch \
     file://0002-plat-stm32mp2-stm32mp257d-icored-edimm2-mx-add-CSI-and-DCMIPP-support.patch \
+    file://0003-plat-stm32mp2-add-Engicam-i.Core-STM32MP257F-boards.patch \
     "
 
 #ST_OPTEE_CORE_DEBUG:stm32mp2common = "y"

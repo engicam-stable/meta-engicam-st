@@ -20,6 +20,7 @@ STM32MPU OpenSTLinux Distribution Package
 | Machine | SoC | Module | Supported boards |
 |---|---|---|---|
 | `stm32mp25d-icore` | STM32MP257D | iCore STM32MP2 | EDIMM 2.0, C.Touch 2 (Ampire 10"), C.Touch 2 (Yes 7"), C.Touch (Ampire 7"), C.Touch 3 (Yes 7") |
+| `stm32mp25f-icore` | STM32MP257F | iCore STM32MP2 | EDIMM 2.0, C.Touch 3 (Yes 7") |
 
 
 ---
@@ -124,8 +125,9 @@ bitbake st-image-weston
 
 ## Flash to SD card
 
-Images are in `<build-dir>/tmp/deploy/images/stm32mp25d-icore/`. From the
-`scripts/` subdirectory:
+Images are in `<build-dir>/tmp/deploy/images/<machine>/`. From the
+`scripts/` subdirectory (example for `stm32mp25d-icore`, for
+`stm32mp25f-icore` use `stm32mp257f-icore-edimm2-mx`):
 
 ```bash
 ./create_sdcard_from_flashlayout.sh ../flashlayout_st-image-weston/optee/FlashLayout_sdcard_stm32mp257d-icored-edimm2-mx-optee.tsv
@@ -134,10 +136,24 @@ sudo dd if=../FlashLayout_sdcard_stm32mp257d-icored-edimm2-mx-optee.raw of=/dev/
 
 ### Device trees
 
+`stm32mp25d-icore`:
+
 | Boot stage | Device tree |
 |---|---|
 | TF-A / OP-TEE / U-Boot | `stm32mp257d-icored-edimm2-mx` (default), `stm32mp257d-icored-ctouch-ampire7` |
 | Linux (extlinux label) | `stm32mp257d-icored-edimm2-mx` (`icore-edimm2`, default), `stm32mp257d-icored-ctouch2-amp10` (`icore-ctouch2`), `stm32mp257d-icored-ctouch2-yes7` (`icore-itouch2`), `stm32mp257d-icored-ctouch-ampire7` (`icore-ctouch7`), `stm32mp257d-icored-ctouch3-yes7` (`icore-ctouch3-7inch`) |
+
+`stm32mp25f-icore`:
+
+| Boot stage | Device tree |
+|---|---|
+| TF-A / OP-TEE / U-Boot | `stm32mp257f-icore-edimm2-mx` |
+| Linux (extlinux label) | `stm32mp257f-icore-edimm2-mx` (`icore-edimm2`, default), `stm32mp257f-icore-ctouch3-yes7` (`icore-ctouch3-7inch`) |
+
+The STM32MP257F board support is derived from the STM32MP257D one (same SoM
+and carriers); only the STM32MP25xF crypto settings differ: SAES/PKA
+assigned to OP-TEE, CRYP1 to Linux, CRYP2 to the Cortex-M33, and DDR
+encryption (RISAF4) of the secure regions (TF-M, BL31, OP-TEE).
 
 ---
 

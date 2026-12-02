@@ -15,4 +15,5 @@ do_install:append:stm32mp2common() {
     install -m 644 ${S}/BCM43430A1_001.002.009.0159.0528.1DX.hcd ${D}${nonarch_base_libdir}/firmware/brcm/BCM43430A1.hcd
     cd ${D}${nonarch_base_libdir}/firmware/brcm/
     ln -sf BCM43430A1.hcd BCM.st,stm32mp257d-icored-edimm2-mx.hcd
+    ln -sf BCM43430A1.hcd BCM.st,stm32mp257f-icore-edimm2-mx.hcd
 }
