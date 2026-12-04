@@ -835,13 +835,17 @@ fi
 echo "Fip tool command:"
 echo "Fip tool command:"  >> $fiptool_output_file_dump
 [ -d "${FIP_DEPLOYDIR_FIP}" ] || mkdir -p "${FIP_DEPLOYDIR_FIP}"
-echo "CMD> $TOOLS_FIPTOOL create --align 2048 $fiptool_opt $fip_certconf_opt_addons $fip_certconf_opt \\ " | sed "s|--|\\\ \n\t--|g"
+FIPTOOL_ALIGN_OPT=""
+case "$SEARCH_SOC_NAME" in
+    stm32mp13*) FIPTOOL_ALIGN_OPT="--align 2048" ;;
+esac
+echo "CMD> $TOOLS_FIPTOOL create $FIPTOOL_ALIGN_OPT $fiptool_opt $fip_certconf_opt_addons $fip_certconf_opt \\ " | sed "s|--|\\\ \n\t--|g"
 echo -e "\t$fiptool_output_file"
-echo "CMD> $TOOLS_FIPTOOL create --align 2048 $fiptool_opt $fip_certconf_opt_addons $fip_certconf_opt \\ " | sed "s|--|\\\ \n\t--|g" | sed "s|${FIP_DEPLOYDIR_ROOT}|<PATH>|g" >> $fiptool_output_file_dump
+echo "CMD> $TOOLS_FIPTOOL create $FIPTOOL_ALIGN_OPT $fiptool_opt $fip_certconf_opt_addons $fip_certconf_opt \\ " | sed "s|--|\\\ \n\t--|g" | sed "s|${FIP_DEPLOYDIR_ROOT}|<PATH>|g" >> $fiptool_output_file_dump
 echo -e "\t$fiptool_output_file" | sed "s|${FIP_DEPLOYDIR_FIP}|<PATH>/fip|g" >> $fiptool_output_file_dump
 
 if [ $DRY_RUN -eq 0 ]; then
-    $TOOLS_FIPTOOL create --align 2048 $fiptool_opt  $fip_certconf_opt $fip_certconf_opt_addons $fiptool_output_file || die "FIPTOOL error"
+    $TOOLS_FIPTOOL create $FIPTOOL_ALIGN_OPT $fiptool_opt  $fip_certconf_opt $fip_certconf_opt_addons $fiptool_output_file || die "FIPTOOL error"
 fi
 
 if [ $NEED_TO_SIGN -eq 1 ]; then
