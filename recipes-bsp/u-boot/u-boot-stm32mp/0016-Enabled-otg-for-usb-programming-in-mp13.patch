@@ -1,0 +1,51 @@
+From 3b8956b41191118f5ca404c5b0fcf0a78567b4fc Mon Sep 17 00:00:00 2001
+From: FraUtel <francesco.utel@engicam.com>
+Date: Fri, 4 Dec 2026 15:56:25 +0100
+Subject: [PATCH] Enabled otg for usb programming in mp13
+
+---
+ arch/arm/dts/stm32mp135d-ugea-microdev-mx.dts | 24 +++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+diff --git a/arch/arm/dts/stm32mp135d-ugea-microdev-mx.dts b/arch/arm/dts/stm32mp135d-ugea-microdev-mx.dts
+index af6af3f8805..de218b115d0 100644
+--- a/arch/arm/dts/stm32mp135d-ugea-microdev-mx.dts
++++ b/arch/arm/dts/stm32mp135d-ugea-microdev-mx.dts
+@@ -545,6 +545,18 @@
+ 			pinmux = <STM32_PINMUX('E', 2, GPIO)>;
+ 		};
+ 	};
++
++	usb_otg_hs_pins_mx: usb_otg_hs_mx-0 {
++		pins {
++			pinmux = <STM32_PINMUX('A', 10, ANALOG)>; /* USB_OTG_HS_ID */
++		};
++	};
++
++	usb_otg_hs_sleep_pins_mx: usb_otg_hs_sleep_mx-0 {
++		pins {
++			pinmux = <STM32_PINMUX('A', 10, ANALOG)>; /* USB_OTG_HS_ID */
++		};
++	};
+ 	/* USER CODE END pinctrl */
+ };
+ 
+@@ -762,6 +774,18 @@
+ 	/* USER CODE END usbh_ohci */
+ };
+ 
++&usbotg_hs {
++	status = "okay";
++
++	/* USER CODE BEGIN usbotg_hs */
++	pinctrl-names = "default", "sleep";
++	pinctrl-0 = <&usb_otg_hs_pins_mx>;
++	pinctrl-1 = <&usb_otg_hs_sleep_pins_mx>;
++	phys = <&usbphyc_port1 0>;	/* 0: UTMI switch selects the OTG controller */
++	phy-names = "usb2-phy";
++	/* USER CODE END usbotg_hs */
++};
++
+ &usbphyc {
+ 	status = "okay";
+ 

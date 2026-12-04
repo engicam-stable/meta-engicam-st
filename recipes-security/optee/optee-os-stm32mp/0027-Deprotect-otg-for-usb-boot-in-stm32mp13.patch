@@ -1,0 +1,21 @@
+From d5fa732644da6a71795aec13a30aaa5a83ec75b1 Mon Sep 17 00:00:00 2001
+From: FraUtel <francesco.utel@engicam.com>
+Date: Fri, 4 Dec 2026 15:55:53 +0100
+Subject: [PATCH] Deprotect otg for usb boot in stm32mp13
+
+---
+ core/arch/arm/dts/stm32mp135d-ugea-microdev-mx.dts | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/core/arch/arm/dts/stm32mp135d-ugea-microdev-mx.dts b/core/arch/arm/dts/stm32mp135d-ugea-microdev-mx.dts
+index 6c3ce07c2..de7026917 100644
+--- a/core/arch/arm/dts/stm32mp135d-ugea-microdev-mx.dts
++++ b/core/arch/arm/dts/stm32mp135d-ugea-microdev-mx.dts
+@@ -190,6 +190,7 @@
+ 		/*STM32CubeMX generates a basic and standard configuration for ETZPC.
+ 		Additional device configurations can be added here if needed.
+ 		"etzpc" node could be also overloaded in "addons" User-Section.*/
++	DECPROT(STM32MP1_ETZPC_OTG_ID, DECPROT_NS_RW, DECPROT_UNLOCK)
+ 	/* USER CODE END etzpc_decprot */
+ 	>;
+ 
