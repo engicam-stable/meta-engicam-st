@@ -15,10 +15,10 @@ STM32MP25xF differences:
 
 Upstream-Status: Inappropriate [board specific]
 ---
- .../stm32mp257f-icore-edimm2-mx-u-boot.dtsi   | 158 ++++
+ .../stm32mp257f-icore-edimm2-mx-u-boot.dtsi   | 155 ++++
  .../stm32mp257f-icore-edimm2-mx-resmem.dtsi   | 231 ++++++
  .../arm64/st/stm32mp257f-icore-edimm2-mx.dts  | 748 ++++++++++++++++++
- 3 files changed, 1137 insertions(+)
+ 3 files changed, 1134 insertions(+)
  create mode 100644 arch/arm/dts/stm32mp257f-icore-edimm2-mx-u-boot.dtsi
  create mode 100644 dts/upstream/src/arm64/st/stm32mp257f-icore-edimm2-mx-resmem.dtsi
  create mode 100644 dts/upstream/src/arm64/st/stm32mp257f-icore-edimm2-mx.dts
@@ -28,16 +28,13 @@ new file mode 100644
 index 0000000..c1424e5
 --- /dev/null
 +++ b/arch/arm/dts/stm32mp257f-icore-edimm2-mx-u-boot.dtsi
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,155 @@
 +// SPDX-License-Identifier: (GPL-2.0-or-later OR BSD-3-Clause)
 +/*
 + * Copyright (C) 2025, STMicroelectronics - All Rights Reserved
 + * Author: STM32CubeMX code generation for STMicroelectronics.
 + *
 + * Engicam i.Core STM32MP257F - U-Boot specific properties.
-+ * Ported to OpenSTLinux 6.18 Wrynose (U-Boot v2026.04-stm32mp):
-+ *  - bootph-* properties that ST moved from stm32mp25-u-boot.dtsi into the
-+ *    board DTS (see stm32mp257f-ev1.dts) are added here
 + */
 +
 +#include "stm32mp25-u-boot.dtsi"

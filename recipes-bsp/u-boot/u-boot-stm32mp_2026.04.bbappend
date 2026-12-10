@@ -3,4 +3,5 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 SRC_URI += " \
     file://0001-arm-dts-stm32mp257d-icore-add-Engicam-i.Core-STM32MP.patch \
     file://0002-arm-dts-stm32mp257f-icore-add-Engicam-i.Core-STM32MP.patch \
+    file://0003-arm-dts-stm32mp257d-ugea-add-Engicam-uGEA-STM32MP257.patch \
     "

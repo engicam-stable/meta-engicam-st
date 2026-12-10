@@ -6,6 +6,7 @@ SRC_URI += " \
     file://0003-Changing-sai-master-clock-tolerance.patch \
     file://0004-arm64-dts-st-stm32mp257d-icored-edimm2-mx-add-OV5640-CSI-camera.patch \
     file://0005-arm64-dts-st-add-Engicam-i.Core-STM32MP257F-boards.patch \
+    file://0006-arm64-dts-st-add-Engicam-uGEA-STM32MP257D-boards.patch \
     "
 
 KERNEL_CONFIG_FRAGMENTS:append:stm32mp2common = " ${UNPACKDIR}/fragments/${LINUX_VERSION}/fragment-05-engicam.config"
