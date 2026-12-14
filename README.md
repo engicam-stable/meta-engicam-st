@@ -22,6 +22,8 @@ STM32MPU OpenSTLinux Distribution Package
 | `stm32mp25d-icore` | STM32MP257D | iCore STM32MP2 | EDIMM 2.0, C.Touch 2 (Ampire 10"), C.Touch 2 (Yes 7"), C.Touch (Ampire 7"), C.Touch 3 (Yes 7") |
 | `stm32mp25f-icore` | STM32MP257F | iCore STM32MP2 | EDIMM 2.0, C.Touch 3 (Yes 7") |
 | `stm32mp25d-ugea` | STM32MP257D | uGEA STM32MP2 | Micro5, uGEA evaluation board, MicroDev3 |
+| `stm32mp23d-ugea` | STM32MP235D | uGEA STM32MP2 | Micro5, MicroTouch, uGEA evaluation board, MicroDev3 |
+| `stm32mp25d-smarcore` | STM32MP257D | SmarCore STM32MP2 | X.Touch 2.0 (10") |
 
 
 ---
@@ -160,6 +162,20 @@ sudo dd if=../FlashLayout_sdcard_stm32mp257d-icored-edimm2-mx-optee.raw of=/dev/
 
 The Summit LWB5+ Wi-Fi/BT module of the MicroDev3 carrier is not supported
 by the image (no Summit firmware, upstream `wpa-supplicant`).
+
+`stm32mp23d-ugea`:
+
+| Boot stage | Device tree |
+|---|---|
+| TF-A / OP-TEE / U-Boot | `stm32mp235d-ugead-micro5-mx` |
+| Linux (extlinux label) | `stm32mp235d-ugead-micro5-mx` (`ugea-micro5`, default), `stm32mp235d-ugead-microdev3` (`microdev3`), `stm32mp235d-ugea-microtouch` (`ugea-microtouch`), `stm32mp235d-ugea-evb` (`evaluation-board`) |
+
+`stm32mp25d-smarcore`:
+
+| Boot stage | Device tree |
+|---|---|
+| TF-A / OP-TEE / U-Boot | `stm32mp257d-smarcored-xtouch10-mx` |
+| Linux (extlinux label) | `stm32mp257d-smarcored-xtouch10-mx` (`smarcore-xtouch10`, default) |
 
 The STM32MP257F board support is derived from the STM32MP257D one (same SoM
 and carriers); only the STM32MP25xF crypto settings differ: SAES/PKA

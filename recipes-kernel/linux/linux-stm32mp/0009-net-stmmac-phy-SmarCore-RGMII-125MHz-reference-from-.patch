@@ -1,0 +1,55 @@
+From a4dfa14413a6e599f95d9d58ce6c2216c47c1dbe Mon Sep 17 00:00:00 2001
+From: engicam <support@engicam.com>
+Date: Fri, 11 Dec 2026 16:31:30 +0100
+Subject: [PATCH] net: stmmac/phy: SmarCore RGMII 125MHz reference from PHY
+
+Select the RCC eth-ck as MAC reference only at 125MHz (as 6.6) and
+set the MXL86110 CLKOUT to 125MHz.
+
+Upstream-Status: Inappropriate [board specific]
+---
+ drivers/net/ethernet/stmicro/stmmac/dwmac-stm32.c |  3 ++-
+ drivers/net/phy/mxl-86110.c                       | 12 ++++--------
+ 2 files changed, 6 insertions(+), 9 deletions(-)
+
+diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-stm32.c b/drivers/net/ethernet/stmicro/stmmac/dwmac-stm32.c
+index fb06af0..08dad9e 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/dwmac-stm32.c
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-stm32.c
+@@ -317,7 +317,8 @@ static int stm32mp2_configure_syscfg(struct plat_stmmacenet_data *plat_dat)
+ 		val = SYSCFG_ETHCR_ETH_SEL_RGMII;
+ 		fallthrough;
+ 	case PHY_INTERFACE_MODE_GMII:
+-		if (dwmac->enable_eth_ck) {
++		if (dwmac->enable_eth_ck &&
++		    clk_get_rate(dwmac->clk_eth_ck) == ETH_CK_F_125M) {
+ 			/* Internal clock ETH_CLK of 125MHz from RCC is used */
+ 			val |= SYSCFG_ETHCR_ETH_CLK_SEL;
+ 		}
+diff --git a/drivers/net/phy/mxl-86110.c b/drivers/net/phy/mxl-86110.c
+index 42a5fe3..10ad6e8 100644
+--- a/drivers/net/phy/mxl-86110.c
++++ b/drivers/net/phy/mxl-86110.c
+@@ -571,15 +571,11 @@ static int mxl86110_synce_clk_cfg(struct phy_device *phydev)
+ {
+ 	u16 mask = 0, val = 0;
+ 
+-	/*
+-	 * Configures the clock output to its default
+-	 * setting as per the datasheet.
+-	 * This results in a 25MHz clock output being selected in the
+-	 * COM_EXT_SYNCE_CFG register for SyncE configuration.
+-	 */
++	/* 125MHz clock output from PLL (MAC RGMII reference) */
+ 	val = MXL86110_EXT_SYNCE_CFG_EN_SYNC_E |
+-			FIELD_PREP(MXL86110_EXT_SYNCE_CFG_CLK_SRC_SEL_MASK,
+-				   MXL86110_EXT_SYNCE_CFG_CLK_SRC_SEL_25M);
++	      MXL86110_EXT_SYNCE_CFG_CLK_FRE_SEL |
++	      FIELD_PREP(MXL86110_EXT_SYNCE_CFG_CLK_SRC_SEL_MASK,
++			 MXL86110_EXT_SYNCE_CFG_CLK_SRC_SEL_125M_PLL);
+ 	mask = MXL86110_EXT_SYNCE_CFG_EN_SYNC_E |
+ 	       MXL86110_EXT_SYNCE_CFG_CLK_SRC_SEL_MASK |
+ 	       MXL86110_EXT_SYNCE_CFG_CLK_FRE_SEL;
+-- 
+2.43.0
+
