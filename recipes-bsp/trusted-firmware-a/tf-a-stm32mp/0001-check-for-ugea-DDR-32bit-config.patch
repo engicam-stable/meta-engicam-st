@@ -1,0 +1,165 @@
+From 75a0748ee13d4f345beaee891a26d1521a6391f0 Mon Sep 17 00:00:00 2001
+From: FraUtel <francesco.utel@engicam.com>
+Date: Tue, 15 Dec 2026 15:51:15 +0100
+Subject: [PATCH] check for ugea DDR 32bit config
+
+---
+ drivers/st/ddr/stm32mp2_ddr.c |   3 +
+ drivers/st/ddr/stm32mp2_ram.c | 111 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 114 insertions(+)
+
+diff --git a/drivers/st/ddr/stm32mp2_ddr.c b/drivers/st/ddr/stm32mp2_ddr.c
+index ba9a2a3cb..1b5b71403 100644
+--- a/drivers/st/ddr/stm32mp2_ddr.c
++++ b/drivers/st/ddr/stm32mp2_ddr.c
+@@ -366,6 +366,8 @@ void stm32mp2_ddr_init(struct stm32mp_ddr_priv *priv,
+ 	enum ddr_type ddr_type;
+ 	bool cid_filtering = is_ddr_cid_filtering_enabled();
+ 
++	INFO("stm32mp2_ddr_init\n");
++
+ 	if ((config->c_reg.mstr & DDRCTRL_MSTR_DDR3) != 0U) {
+ 		ddr_type = STM32MP_DDR3;
+ 	} else if ((config->c_reg.mstr & DDRCTRL_MSTR_DDR4) != 0U) {
+@@ -500,4 +502,5 @@ void stm32mp2_ddr_init(struct stm32mp_ddr_priv *priv,
+ 	}
+ 
+ 	stm32mp_ddr_enable_axi_port(priv->ctl);
++	INFO("stm32mp2_ddr_init DONE\n");
+ }
+diff --git a/drivers/st/ddr/stm32mp2_ram.c b/drivers/st/ddr/stm32mp2_ram.c
+index e37594d2c..912d089b0 100644
+--- a/drivers/st/ddr/stm32mp2_ram.c
++++ b/drivers/st/ddr/stm32mp2_ram.c
+@@ -21,6 +21,20 @@
+ 
+ #include <platform_def.h>
+ 
++#include <drivers/delay_timer.h>
++#include <drivers/st/stm32_gpio.h>
++
++/* Pin di selezione configurazione DDR */
++#define DDR_SEL_BANK	GPIO_BANK_A
++#define DDR_SEL_PIN	14U
++/* Pin di selezione configurazione DDR - test iCore*/
++//#define DDR_SEL_BANK	GPIO_BANK_D
++//#define DDR_SEL_PIN	14U
++
++#ifndef GPIO_IDR_OFFSET
++#define GPIO_IDR_OFFSET	0x10U
++#endif
++
+ static struct stm32mp_ddr_priv ddr_priv_data;
+ static bool ddr_self_refresh;
+ 
+@@ -68,6 +82,39 @@ static int ddr_dt_get_ui_param(void *fdt, int node, struct stm32mp_ddr_config *c
+ 	return 0;
+ }
+ 
++static bool ddr_alt_config_selected(void)
++{
++	uintptr_t base = stm32_get_gpio_bank_base(DDR_SEL_BANK);
++	unsigned long clk = stm32_get_gpio_bank_clock(DDR_SEL_BANK);
++	uint32_t shift = DDR_SEL_PIN << 1;
++	uint32_t val;
++
++	clk_enable(clk);
++
++	/* GPIO_PULL_MASK U(0x03) */
++	/* GPIO_PULL_UP   U(0x01) */
++	/* Set Pull-up interno */
++	mmio_clrsetbits_32(base + GPIO_PUPD_OFFSET,
++		GPIO_PULL_MASK << shift,
++		GPIO_PULL_UP << shift);
++
++	/* GPIO_MODE_MASK U(0x03)*/
++	/* Stato di reset = analog, in cui IDR legge sempre 0: passa a input U(0x00)*/
++	mmio_clrbits_32(base + GPIO_MODE_OFFSET, GPIO_MODE_MASK << shift);
++	udelay(10);
++
++	/* Lettura input GPIO */
++	/* 16384U or 0U */
++	val = mmio_read_32(base + GPIO_IDR_OFFSET) & BIT(DDR_SEL_PIN);
++
++	/* Ripristina lo stato di reset: analog, nessun pull */
++	mmio_setbits_32(base + GPIO_MODE_OFFSET, GPIO_MODE_ANALOG << shift);
++	mmio_clrbits_32(base + GPIO_PUPD_OFFSET, GPIO_PULL_MASK << shift);
++	clk_disable(clk);
++
++	return val != 0U;
++}
++
+ static int stm32mp2_ddr_setup(void)
+ {
+ 	struct stm32mp_ddr_priv *priv = &ddr_priv_data;
+@@ -109,6 +156,70 @@ static int stm32mp2_ddr_setup(void)
+ 		return ret;
+ 	}
+ 
++	if (ddr_alt_config_selected()) {
++		INFO("DDR: 16bit config selected by GPIO\n");
++	} else {
++
++//		INFO("DDR cfg: name      = %s\n", config.info.name);
++//		INFO("DDR cfg: MSTR      = 0x%08x\n", config.c_reg.mstr);
++//		INFO("DDR cfg: RFSHTMG   = 0x%08x\n", config.c_timing.rfshtmg);
++//		INFO("DDR cfg: DRAMTMG14 = 0x%08x\n", config.c_timing.dramtmg14);
++//		INFO("DDR cfg: ADDRMAP1  = 0x%08x\n", config.c_map.addrmap1);
++//		INFO("DDR cfg: ADDRMAP3  = 0x%08x\n", config.c_map.addrmap3);
++//		INFO("DDR cfg: ADDRMAP5  = 0x%08x\n", config.c_map.addrmap5);
++//		INFO("DDR cfg: ADDRMAP6  = 0x%08x\n", config.c_map.addrmap6);
++//		INFO("DDR cfg: ADDRMAP7  = 0x%08x\n", config.c_map.addrmap7);
++//		INFO("DDR cfg: ADDRMAP9  = 0x%08x\n", config.c_map.addrmap9);
++//		INFO("DDR cfg: ADDRMAP10 = 0x%08x\n", config.c_map.addrmap10);
++//		INFO("DDR cfg: ADDRMAP11 = 0x%08x\n", config.c_map.addrmap11);
++
++		INFO("DDR: 32bit config selected by GPIO\n");
++
++		/* DDR controller */
++		config.info.name          = "DDR 32bit";      /* DDR_MEM_NAME  */
++		config.c_reg.mstr         = 0x01080020U;    /* DDR_MSTR      */
++		config.c_timing.rfshtmg   = 0x81240054U;    /* DDR_RFSHTMG   */
++		config.c_timing.dramtmg14 = 0x000000adU;    /* DDR_DRAMTMG14 */
++		config.c_map.addrmap1     = 0x00080808U;
++		config.c_map.addrmap3     = 0x00000000U;
++		config.c_map.addrmap5     = 0x070f0707U;
++		config.c_map.addrmap6     = 0x07070707U;
++		config.c_map.addrmap7     = 0x00000f0fU;
++		config.c_map.addrmap9     = 0x07070707U;
++		config.c_map.addrmap10    = 0x07070707U;
++		config.c_map.addrmap11    = 0x00000007U;
++
++		/* DDR PHY */
++		config.uib.numactivedbytedfi1 = 2;          /* DDR_UIB_NUMACTIVEDBYTEDFI1 */
++
++		/* DDR SWIZZLE */
++		config.uis.swizzle[0] = 0x00000006;          /* DDR_UIS_SWIZZLE_0 */
++		config.uis.swizzle[3] = 0x00000007;          /* DDR_UIS_SWIZZLE_3 */
++		config.uis.swizzle[4] = 0x00000003;          /* DDR_UIS_SWIZZLE_4 */
++		config.uis.swizzle[5] = 0x00000000;          /* DDR_UIS_SWIZZLE_5 */
++		config.uis.swizzle[6] = 0x00000002;          /* DDR_UIS_SWIZZLE_6 */
++		config.uis.swizzle[7] = 0x00000004;          /* DDR_UIS_SWIZZLE_7 */
++		config.uis.swizzle[8] = 0x00000001;          /* DDR_UIS_SWIZZLE_8 */
++		config.uis.swizzle[9] = 0x00000002;          /* DDR_UIS_SWIZZLE_9 */
++		config.uis.swizzle[10] = 0x00000000;          /* DDR_UIS_SWIZZLE_10 */
++		config.uis.swizzle[11] = 0x00000004;          /* DDR_UIS_SWIZZLE_11 */
++		config.uis.swizzle[12] = 0x00000005;          /* DDR_UIS_SWIZZLE_12 */
++		config.uis.swizzle[13] = 0x00000003;          /* DDR_UIS_SWIZZLE_13 */
++		config.uis.swizzle[14] = 0x00000007;          /* DDR_UIS_SWIZZLE_14 */
++		config.uis.swizzle[15] = 0x00000006;          /* DDR_UIS_SWIZZLE_15 */
++		config.uis.swizzle[16] = 0x00000004;          /* DDR_UIS_SWIZZLE_16 */
++		config.uis.swizzle[18] = 0x00000005;          /* DDR_UIS_SWIZZLE_18 */
++		config.uis.swizzle[19] = 0x00000006;          /* DDR_UIS_SWIZZLE_19 */
++		config.uis.swizzle[24] = 0x00000000;          /* DDR_UIS_SWIZZLE_24 */
++		config.uis.swizzle[25] = 0x00000001;          /* DDR_UIS_SWIZZLE_25 */
++		config.uis.swizzle[26] = 0x00000003;          /* DDR_UIS_SWIZZLE_26 */
++		config.uis.swizzle[27] = 0x00000005;          /* DDR_UIS_SWIZZLE_27 */
++		config.uis.swizzle[28] = 0x00000007;          /* DDR_UIS_SWIZZLE_28 */
++		config.uis.swizzle[29] = 0x00000004;          /* DDR_UIS_SWIZZLE_29 */
++		config.uis.swizzle[30] = 0x00000002;          /* DDR_UIS_SWIZZLE_30 */
++		config.uis.swizzle[31] = 0x00000006;          /* DDR_UIS_SWIZZLE_31 */
++	}
++
+ 	config.self_refresh = false;
+ 
+ 	if (stm32mp_is_wakeup_from_standby()) {

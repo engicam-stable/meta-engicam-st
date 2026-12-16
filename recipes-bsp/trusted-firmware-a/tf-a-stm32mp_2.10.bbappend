@@ -18,4 +18,7 @@ SRC_URI += "file://0001-fdts-stm32mp157a-ugea-microdev-mx-initial-commit.patch \
             file://0012-stm32mp257D-iCore-Added-support-for-CTouch-Ampire7.patch \
             "
 
+SRC_URI:append:stm32mp25d-ugea = " file://0001-check-for-ugea-DDR-32bit-config.patch"
+SRC_URI:append:stm32mp25f-ugea = " file://0001-check-for-ugea-DDR-32bit-config.patch"
+
 DYN_DISABLE_AUTH="1"
