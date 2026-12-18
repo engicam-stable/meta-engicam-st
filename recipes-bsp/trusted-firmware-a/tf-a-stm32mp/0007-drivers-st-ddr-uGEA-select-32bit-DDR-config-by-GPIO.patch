@@ -1,0 +1,122 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: engicam <support@engicam.com>
+Date: Tue, 15 Dec 2026 18:00:00 +0100
+Subject: [PATCH] drivers: st: ddr: uGEA: select 32bit DDR config by GPIO
+
+Ported from Scarthgap.
+
+Upstream-Status: Inappropriate [board specific]
+---
+ drivers/st/ddr/stm32mp2_ram.c | 71 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 71 insertions(+)
+
+diff --git a/drivers/st/ddr/stm32mp2_ram.c b/drivers/st/ddr/stm32mp2_ram.c
+--- a/drivers/st/ddr/stm32mp2_ram.c
++++ b/drivers/st/ddr/stm32mp2_ram.c
+@@ -22,6 +22,13 @@
+ 
+ #include <platform_def.h>
+ 
++#include <drivers/delay_timer.h>
++#include <drivers/st/stm32_gpio.h>
++
++/* DDR configuration select: PA14, low = 32bit */
++#define DDR_SEL_BANK	GPIO_BANK_A
++#define DDR_SEL_PIN	14U
++
+ static struct stm32mp_ddr_priv ddr_priv_data;
+ static bool ddr_self_refresh;
+ 
+@@ -69,6 +76,75 @@
+ 	return 0;
+ }
+ 
++static bool ddr_sel_pin_high(void)
++{
++	uintptr_t base = stm32_get_gpio_bank_base(DDR_SEL_BANK);
++	unsigned long clk = stm32_get_gpio_bank_clock(DDR_SEL_BANK);
++	uint32_t shift = DDR_SEL_PIN << 1;
++	uint32_t val;
++
++	clk_enable(clk);
++
++	/* input with pull-up */
++	mmio_clrsetbits_32(base + GPIO_PUPD_OFFSET, GPIO_PULL_MASK << shift,
++			   GPIO_PULL_UP << shift);
++	mmio_clrbits_32(base + GPIO_MODE_OFFSET, GPIO_MODE_MASK << shift);
++	udelay(10);
++
++	val = mmio_read_32(base + GPIO_IDR_OFFSET) & BIT(DDR_SEL_PIN);
++
++	/* back to reset state: analog, no pull */
++	mmio_setbits_32(base + GPIO_MODE_OFFSET, GPIO_MODE_ANALOG << shift);
++	mmio_clrbits_32(base + GPIO_PUPD_OFFSET, GPIO_PULL_MASK << shift);
++	clk_disable(clk);
++
++	return val != 0U;
++}
++
++static void ddr_set_32bit_config(struct stm32mp_ddr_config *config)
++{
++	config->info.name = "DDR 32bit";
++	config->c_reg.mstr = 0x01080020U;
++	config->c_timing.rfshtmg = 0x81240054U;
++	config->c_timing.dramtmg14 = 0x000000adU;
++	config->c_map.addrmap1 = 0x00080808U;
++	config->c_map.addrmap3 = 0x00000000U;
++	config->c_map.addrmap5 = 0x070f0707U;
++	config->c_map.addrmap6 = 0x07070707U;
++	config->c_map.addrmap7 = 0x00000f0fU;
++	config->c_map.addrmap9 = 0x07070707U;
++	config->c_map.addrmap10 = 0x07070707U;
++	config->c_map.addrmap11 = 0x00000007U;
++
++	config->uib.numactivedbytedfi1 = 2U;
++
++	config->uis.swizzle[0] = 6U;
++	config->uis.swizzle[3] = 7U;
++	config->uis.swizzle[4] = 3U;
++	config->uis.swizzle[5] = 0U;
++	config->uis.swizzle[6] = 2U;
++	config->uis.swizzle[7] = 4U;
++	config->uis.swizzle[8] = 1U;
++	config->uis.swizzle[9] = 2U;
++	config->uis.swizzle[10] = 0U;
++	config->uis.swizzle[11] = 4U;
++	config->uis.swizzle[12] = 5U;
++	config->uis.swizzle[13] = 3U;
++	config->uis.swizzle[14] = 7U;
++	config->uis.swizzle[15] = 6U;
++	config->uis.swizzle[16] = 4U;
++	config->uis.swizzle[18] = 5U;
++	config->uis.swizzle[19] = 6U;
++	config->uis.swizzle[24] = 0U;
++	config->uis.swizzle[25] = 1U;
++	config->uis.swizzle[26] = 3U;
++	config->uis.swizzle[27] = 5U;
++	config->uis.swizzle[28] = 7U;
++	config->uis.swizzle[29] = 4U;
++	config->uis.swizzle[30] = 2U;
++	config->uis.swizzle[31] = 6U;
++}
++
+ static int stm32mp2_ddr_setup(void)
+ {
+ 	struct stm32mp_ddr_priv *priv = &ddr_priv_data;
+@@ -110,6 +186,13 @@
+ 		return ret;
+ 	}
+ 
++	if (ddr_sel_pin_high()) {
++		INFO("DDR: 16bit config selected by GPIO\n");
++	} else {
++		INFO("DDR: 32bit config selected by GPIO\n");
++		ddr_set_32bit_config(&config);
++	}
++
+ 	config.self_refresh = false;
+ 
+ 	if (stm32mp_is_wakeup_from_standby()) {
+-- 
+2.43.0
+

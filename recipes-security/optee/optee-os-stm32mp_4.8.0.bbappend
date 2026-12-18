@@ -7,6 +7,7 @@ SRC_URI += " \
     file://0004-plat-stm32mp2-add-Engicam-uGEA-STM32MP257D-boards.patch \
     file://0005-plat-stm32mp2-add-Engicam-uGEA-STM32MP235D-boards.patch \
     file://0006-plat-stm32mp2-add-Engicam-SmarCore-STM32MP257D-XTouc.patch \
+    file://0007-plat-stm32mp2-add-Engicam-uGEA-STM32MP257F-boards.patch \
     "
 
 #ST_OPTEE_CORE_DEBUG:stm32mp2common = "y"

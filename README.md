@@ -22,6 +22,7 @@ STM32MPU OpenSTLinux Distribution Package
 | `stm32mp25d-icore` | STM32MP257D | iCore STM32MP2 | EDIMM 2.0, C.Touch 2 (Ampire 10"), C.Touch 2 (Yes 7"), C.Touch (Ampire 7"), C.Touch 3 (Yes 7") |
 | `stm32mp25f-icore` | STM32MP257F | iCore STM32MP2 | EDIMM 2.0, C.Touch 3 (Yes 7") |
 | `stm32mp25d-ugea` | STM32MP257D | uGEA STM32MP2 | Micro5, uGEA evaluation board, MicroDev3 |
+| `stm32mp25f-ugea` | STM32MP257F | uGEA STM32MP2 | Micro5, MicroTouch, uGEA evaluation board |
 | `stm32mp23d-ugea` | STM32MP235D | uGEA STM32MP2 | Micro5, MicroTouch, uGEA evaluation board, MicroDev3 |
 | `stm32mp25d-smarcore` | STM32MP257D | SmarCore STM32MP2 | X.Touch 2.0 (10") |
 
@@ -177,10 +178,25 @@ by the image (no Summit firmware, upstream `wpa-supplicant`).
 | TF-A / OP-TEE / U-Boot | `stm32mp257d-smarcored-xtouch10-mx` |
 | Linux (extlinux label) | `stm32mp257d-smarcored-xtouch10-mx` (`smarcore-xtouch10`, default) |
 
-The STM32MP257F board support is derived from the STM32MP257D one (same SoM
-and carriers); only the STM32MP25xF crypto settings differ: SAES/PKA
-assigned to OP-TEE, CRYP1 to Linux, CRYP2 to the Cortex-M33, and DDR
-encryption (RISAF4) of the secure regions (TF-M, BL31, OP-TEE).
+`stm32mp25f-ugea`:
+
+| Boot stage | Device tree |
+|---|---|
+| TF-A / OP-TEE / U-Boot | `stm32mp257f-ugea-micro5-mx` |
+| Linux (extlinux label) | `stm32mp257f-ugea-micro5-mx` (`ugea-micro5`, default), `stm32mp257f-ugea-microtouch` (`ugea-microtouch`), `stm32mp257f-ugea-evb` (`evaluation-board`) |
+
+The TI CC33xx Wi-Fi/BT module of the MicroTouch carrier is not supported by
+the image (no driver in Linux 6.18, no firmware).
+
+The STM32MP257F board support (i.Core and uGEA) is derived from the
+STM32MP257D one (same SoM and carriers); only the STM32MP25xF crypto
+settings differ: SAES/PKA assigned to OP-TEE, CRYP1 to Linux, CRYP2 to the
+Cortex-M33, and DDR encryption (RISAF4) of the secure regions (TF-M, BL31,
+OP-TEE).
+
+On `stm32mp25d-ugea` and `stm32mp25f-ugea`, TF-A reads PA14 at DDR init:
+high (default, internal pull-up) selects the 16bit LPDDR4 configuration of
+the device tree, low selects the 32bit one.
 
 ---
 
