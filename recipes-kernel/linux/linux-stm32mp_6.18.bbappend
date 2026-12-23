@@ -11,6 +11,7 @@ SRC_URI += " \
     file://0008-arm64-dts-st-add-Engicam-SmarCore-STM32MP257D-XTouch.patch \
     file://0009-net-stmmac-phy-SmarCore-RGMII-125MHz-reference-from-.patch \
     file://0010-arm64-dts-st-add-Engicam-uGEA-STM32MP257F-boards.patch \
+    file://0011-arm64-dts-st-add-Engicam-uGEA-STM32MP257D-MicroTouch.patch \
     "
 
 KERNEL_CONFIG_FRAGMENTS:append:stm32mp2common = " ${UNPACKDIR}/fragments/${LINUX_VERSION}/fragment-05-engicam.config"

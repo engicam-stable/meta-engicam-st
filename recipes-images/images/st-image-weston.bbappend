@@ -12,6 +12,7 @@ CORE_IMAGE_EXTRA_INSTALL += " \
     u-boot-stm32mp-splash \
     u-boot-fw-utils \
     u-boot-fw-config-stm32mp \
+    eng-thermal-test \
     "
 
 IMAGE_INSTALL:remove = " packagegroup-st-demo"
